@@ -1,6 +1,6 @@
 # ASHCRYPT
 
-[![Test & Build](https://github.com/YOUR_USER/ashcrypt/actions/workflows/build.yml/badge.svg)](https://github.com/YOUR_USER/ashcrypt/actions/workflows/build.yml)
+[![Test & Build](https://github.com/matt559912/ashcrypt/actions/workflows/build.yml/badge.svg)](https://github.com/matt559912/ashcrypt/actions/workflows/build.yml)
 
 **A colorful roguelike dungeon crawler that runs entirely in your terminal — solo or co-op for up to 50 players.**
 Pure Python, no dependencies, one file.
