@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# files the game creates while you play
+ashcrypt_save.json
+ashcrypt_scores.json
+ashcrypt_quests.json
+ashcrypt_moderation.log
+*.tmp

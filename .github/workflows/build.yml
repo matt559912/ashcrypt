@@ -1,0 +1,72 @@
+name: Test & Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]          # pushing a tag like v1.10.0 also publishes a Release
+  pull_request:
+  workflow_dispatch:      # lets you press "Run workflow" manually in the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile check
+        run: python -m py_compile ashcrypt.py build.py
+      - name: Smoke tests
+        run: python tests/smoke_test.py
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller
+      - name: Build executable
+        run: python build.py --clean
+      - name: Pack Linux/macOS binary (keeps the executable bit)
+        if: runner.os != 'Windows'
+        run: |
+          cd dist
+          for f in ashcrypt-*; do tar -czf "$f.tar.gz" "$f" && rm "$f"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ashcrypt-${{ matrix.os }}
+          path: dist/ashcrypt-*
+          if-no-files-found: error
+
+  release:
+    # runs only when you push a tag that starts with "v"
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # required to create a Release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" artifacts/* \
+            --repo "${{ github.repository }}" \
+            --title "ASHCRYPT ${{ github.ref_name }}" \
+            --generate-notes
